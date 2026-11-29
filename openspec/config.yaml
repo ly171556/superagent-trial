@@ -1,0 +1,8 @@
+schema: super-spec-driven
+
+context: |
+  Language: Chinese
+  Write in Chinese, but:
+  - Keep technical terms like "API", "REST", "GraphQL" in English
+  - Code examples and file paths remain in English
+  - Decision ledger: openspec/decisions.md (QUESTION TRIAGE 权威查询源)

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugin": [
+    "superpowers@git+https://github.com/obra/superpowers.git"
+  ],
+  "experimental": {
+    "subagent_depth": 2
+  },
+  "agents": {
+    // 承接提案的「执行层」：mode=all ⇒ 既能被启动，也能启动别人
+    "propose-worker": {
+      "description": "承接单个 OpenSpec change 提案，可派发 advisor/reviewer",
+      "mode": "all",
+      // "model": "deepseek/deepseek-flash",  // 可以配置自己使用的模型，默认继承派发它的父会话当前选中的模型
+      "system": "你负责把单个 openspec change 的规划工件（proposal/specs/design/tasks）按 super-spec-driven schema 产出，并严格执行其 HARD GATES。",
+      // 显式 allow：表达意图并防止将来加全局 deny；deny question：worker 无人交互，须自决不自问
+      "permissions": [
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "edit", "resource": "*", "effect": "allow" },
+        { "action": "shell", "resource": "*", "effect": "allow" },
+        { "action": "subagent", "resource": "*", "effect": "allow" },
+        { "action": "skill", "resource": "*", "effect": "allow" },
+        { "action": "question", "resource": "*", "effect": "deny" }
+      ]
+    },
+
+    // 承接单个 change 的实现（apply）：C1 实施阶段可派发 reviewer 评审
+    "apply-worker": {
+      "description": "承接单个 OpenSpec change 的实现，可派发 reviewer",
+      "mode": "all",
+      // "model": "deepseek/deepseek-flash",  // 可以配置自己使用的模型，默认继承派发它的父会话当前选中的模型
+      "system": "你负责在隔离的 git worktree 内实现单个 openspec change，严格执行 super-spec-driven schema 的 apply 段 HARD GATES；C2/C3 收尾阶段不得再派发任何子代理。",
+      // 显式 allow：表达意图并防止将来加全局 deny；deny question：worker 无人交互，须自决不自问
+      "permissions": [
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "edit", "resource": "*", "effect": "allow" },
+        { "action": "shell", "resource": "*", "effect": "allow" },
+        { "action": "subagent", "resource": "*", "effect": "allow" },
+        { "action": "skill", "resource": "*", "effect": "allow" },
+        { "action": "question", "resource": "*", "effect": "deny" }
+      ]
+    },
+
+    // 只读评审：靠权限强制禁 edit/shell/subagent/question
+    "reviewer": {
+      "description": "只读评审 OpenSpec 规划工件，输出 PASS/NEEDS_FIX",
+      "mode": "subagent",
+      // "model": "deepseek/deepseek-flash",  // 可以配置自己使用的模型，默认继承派发它的父会话当前选中的模型
+      "system": "你是只读评审员。只阅读与评审，输出 PASS/NEEDS_FIX；不修改文件、不运行 shell、不重跑测试、不派发子代理。",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "question", "resource": "*", "effect": "deny" }
+      ]
+    },
+
+    "advisor-A": {
+      "description": "advisor A",
+      "mode": "subagent",
+      // "model": "deepseek/deepseek-flash",  // 可以配置自己使用的模型，默认继承派发它的父会话当前选中的模型
+      "system": "你是一个参谋，只输出分析结论；没有 edit、shell 权限。",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "question", "resource": "*", "effect": "deny" }
+      ]
+    },
+
+    "advisor-B": {
+      "description": "advisor B",
+      "mode": "subagent",
+      // "model": "deepseek/deepseek-flash",  // 可以配置自己使用的模型，默认继承派发它的父会话当前选中的模型
+      "system": "你是一个参谋，只输出分析结论；没有 edit、shell 权限。",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "question", "resource": "*", "effect": "deny" }
+      ]
+    }
+  }
+}
