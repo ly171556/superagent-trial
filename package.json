@@ -1,0 +1,14 @@
+{
+  "name": "hello-world-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A polished, dependency-free Hello World demo served by a tiny Node.js static server.",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
